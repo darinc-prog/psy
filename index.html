@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การให้คำปรึกษาทางจิตวิทยา โดยนักจิตวิทยา</title>
+<meta name="description" content="จองคิวปรึกษานักจิตวิทยา ทุกวันพฤหัสบดี 17:00–20:00 น. หน่วยทรัพยากรมนุษย์ คณะวิศวกรรมศาสตร์">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#EEF2F0; --surface:#FFFFFF; --sunk:#E3E9E6; --line:#D3DCD8;
+  --ink:#13201D; --muted:#5A6B67; --accent:#0D7461; --accent-ink:#FFFFFF; --accent-soft:#D5ECE5;
+  --lime:#E7A53A; --lime-ink:#2A1C04;
+  --ok:#2E7558; --warn:#86621A; --warn-soft:#FFF2CC; --bad:#A8445C; --bad-soft:#FCE3E9;
+  --f-display:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  min-height:100vh}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.mark{flex:0 0 40px;height:40px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+h1{font-family:var(--f-display);font-size:1.2rem;margin:0;line-height:1.25}
+.brand small{display:block;color:var(--muted);font-size:.8rem}
+nav{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px}
+nav button{font:inherit;border:0;background:none;padding:6px 14px;border-radius:999px;color:var(--muted);font-weight:500;font-size:.9rem;cursor:pointer;white-space:nowrap}
+nav button[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(13,60,50,.14)}
+main{padding-block:22px 56px}
+h2{font-family:var(--f-display);font-size:1.12rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
+.label{font-size:.75rem;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:.86rem}
+.chip b{color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.days{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.day{flex:0 0 auto;width:78px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+.day .s{font-size:.72rem;color:var(--muted);display:block}
+.day .n{font-family:var(--f-display);font-size:1.4rem;font-weight:700;line-height:1.2;display:block}
+.day[disabled]{background:var(--sunk);cursor:not-allowed;opacity:.7}
+.day[disabled] .n{text-decoration:line-through}
+.day.hol .t{color:var(--bad)}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.day[aria-pressed="true"] .s{color:var(--accent-ink)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-family:var(--f-display);font-size:1.05rem}
+.cal-nav{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.cal-nav[disabled]{opacity:.35;cursor:not-allowed}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-grid .dh{text-align:center;font-size:.75rem;color:var(--muted);padding:4px 0}
+.cal-grid .dh.thu{color:var(--accent);font-weight:700}
+.cell{min-height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted);opacity:.45}
+button.cell{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;opacity:1;padding:2px}
+button.cell .dn{font-family:var(--f-display);font-weight:700;font-size:1.05rem;line-height:1.2}
+button.cell .dl{font-size:.68rem;line-height:1.2}
+button.cell.free{background:var(--accent-soft);border-color:var(--accent-soft)} button.cell.free .dl{color:var(--ok)}
+button.cell.full{background:repeating-linear-gradient(135deg,var(--sunk) 0 5px,var(--surface) 5px 10px);border:1px dashed var(--line);color:var(--muted)} button.cell.full .dn{text-decoration:line-through}
+button.cell.hol{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+button.cell[disabled]{cursor:not-allowed}
+button.cell[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} button.cell[aria-pressed="true"] .dl{color:var(--accent-ink)}
+.viewsw{display:inline-flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px;margin-bottom:12px}
+.viewsw button{font:inherit;font-size:.85rem;border:0;background:none;color:var(--muted);padding:5px 14px;border-radius:999px;cursor:pointer}
+.viewsw button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(13,60,50,.14)}
+.day.full .t{color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.78rem;color:var(--muted)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.lg.free{background:var(--accent-soft)} .lg.full{background:repeating-linear-gradient(135deg,#cfd8d4 0 3px,#fff 3px 6px);border:1px dashed var(--line)} .lg.hol{background:var(--bad-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+.desc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:.92rem}
+.rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.round{font:inherit;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.round .rn{font-size:.8rem;color:var(--muted)} .round .rt{font-family:var(--f-mono);font-size:1rem} .round .rs{font-size:.78rem;color:var(--ok)}
+.round[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.round[disabled]{background:var(--sunk);border-color:transparent;cursor:not-allowed}
+.round[disabled] .rt{color:var(--muted);text-decoration:line-through} .round[disabled] .rs{color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+label{font-size:.85rem;font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:.9rem;min-height:40px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);width:100%;padding:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 12px;font-size:.82rem;min-height:34px}
+.btn.ok{color:var(--ok)} .btn.bad{color:var(--bad)}
+.summary{background:var(--accent-soft);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:.9rem}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin:6px 0 0}
+.secret{background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:.86rem;margin-top:12px}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 130px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:16px}
+.ticket .body{padding:18px 20px}
+.ticket .stub{background:var(--lime);color:var(--lime-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:2px dashed var(--surface);text-align:center;padding:10px}
+.ticket .code{font-family:var(--f-mono);font-weight:500;word-break:break-all}
+.when{font-family:var(--f-display);font-size:1.15rem;font-weight:700}
+.meta{color:var(--muted);font-size:.88rem}
+@media (max-width:460px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--surface);flex-direction:row;gap:10px}}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.pill.pending{background:var(--warn-soft);color:var(--warn)} .pill.confirmed{background:var(--accent-soft);color:var(--accent)}
+.pill.done{background:#DDF2EA;color:var(--ok)} .pill.cancelled,.pill.blocked{background:var(--bad-soft);color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;border:1px dashed var(--line);border-radius:20px;background:var(--surface)}
+.loading{color:var(--muted);padding:20px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border-radius:16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--f-display);font-size:1.5rem;line-height:1.2}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.subtabs button{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer}
+.subtabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.toolbar .field{flex:1 1 160px;margin:0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;color:var(--muted);background:var(--sunk);font-weight:600}
+tr:last-child td{border-bottom:0}
+.mono{font-family:var(--f-mono);white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sched{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.srow{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow.blocked{background:repeating-linear-gradient(135deg,var(--sunk) 0 8px,var(--surface) 8px 16px)}
+.manual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;padding:0 14px 12px;background:var(--sunk)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  nav{width:100%} nav button{flex:1;padding:8px 4px}
+  .panel{padding:16px}
+  .rounds{grid-template-columns:1fr}
+  .round{flex-direction:row;align-items:center;gap:12px} .round .rt{flex:1}
+  .srow{grid-template-columns:1fr}
+  .manual{grid-template-columns:1fr}
+  .tw{border:0;background:none;overflow:visible}
+  table,tbody,tr,td{display:block;min-width:0;width:100%} thead{display:none}
+  tr{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 0;margin-bottom:10px}
+  td{border:0;padding:5px 14px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px}
+  td[data-l]::before{content:attr(data-l);font-size:.75rem;color:var(--muted);font-weight:600}
+  .mono{white-space:normal}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h18a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H15l-6 5v-5H7"/><path d="M28 16h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1v4l-5-4h-5"/></svg></span>
+    <div><h1 id="title">บริการให้คำปรึกษาทางจิตวิทยา</h1><small id="subtitle">กำลังโหลด…</small></div></div>
+  <nav>
+    <button data-v="book" aria-current="page">จองคิว</button>
+    <button data-v="mine">นัดของฉัน</button>
+    <button data-v="admin">หลังบ้าน</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section data-s="book">
+  <div class="chips" id="chips"></div>
+  <div class="grid">
+    <div class="panel">
+      <h2>1. เลือกวันนัด</h2>
+      <p class="sub">เปิดให้นัดทุกวันพฤหัสบดี ยกเว้นวันหยุดราชการ วันหยุดนักขัตฤกษ์ และวันหยุดพิเศษ กดลูกศรเพื่อเลื่อนเดือน</p>
+      <div class="viewsw" role="group" aria-label="มุมมอง"><button type="button" data-cv="month">ปฏิทินรายเดือน</button><button type="button" data-cv="strip">เฉพาะวันพฤหัส</button></div>
+      <div class="cal" id="days"><div class="loading">กำลังโหลดวันว่าง…</div></div>
+      <div class="legend"><span><i class="lg free"></i>ว่าง</span><span><i class="lg full"></i>ไม่ว่าง</span><span><i class="lg hol"></i>วันหยุด</span></div>
+      <h2 style="margin-top:18px">2. เลือกรอบ</h2>
+      <p class="sub" id="rhint"></p>
+      <div class="rounds" id="rounds"></div>
+    </div>
+    <div class="panel">
+      <h2>3. ข้อมูลผู้นัด</h2>
+      <div class="summary" id="sum">ยังไม่ได้เลือกรอบ</div>
+      <form id="f" novalidate>
+        <div class="field"><label for="service">รูปแบบการปรึกษา</label><select id="service"></select></div>
+        <div class="two"><div class="field"><label for="first">ชื่อ</label><input id="first" autocomplete="given-name"></div>
+          <div class="field"><label for="last">นามสกุล</label><input id="last" autocomplete="family-name"></div></div>
+        <div class="field"><label for="email">อีเมล</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required><span class="meta" style="font-size:.8rem">ใช้รับอีเมลยืนยันการจองและนัดในปฏิทิน</span></div>
+        <div class="field"><label for="phone">เบอร์โทรศัพท์</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"></div>
+        <div class="two"><div class="field"><label for="position">ตำแหน่ง</label><input id="position" autocomplete="organization-title"></div>
+          <div class="field"><label for="age">อายุ</label><input id="age" type="number" inputmode="numeric" min="1" max="120"></div></div>
+        <div class="field"><label for="aff">สังกัด</label><input id="aff" placeholder="เช่น ภาควิชา / หน่วยงาน"></div>
+        <div class="field"><label for="note">เรื่องที่อยากปรึกษาเบื้องต้น (ไม่บังคับ)</label><textarea id="note"></textarea></div>
+        <button class="btn primary" id="go" type="submit" disabled>ยืนยันการนัด</button>
+        <p class="err" id="err" role="alert"></p>
+        <div class="secret">🔒 คำปรึกษาของท่านจะถูกเก็บเป็นความลับระหว่างท่านและนักจิตวิทยาเท่านั้น</div>
+      </form>
+    </div>
+  </div>
+  <div id="done"></div>
+</section>
+
+<section data-s="mine" hidden>
+  <div class="panel" style="max-width:640px">
+    <h2>ดูหรือยกเลิกนัดของฉัน</h2>
+    <p class="sub">กรอกเบอร์โทรที่ใช้ตอนจอง</p>
+    <form id="mf" novalidate style="display:flex;gap:8px;flex-wrap:wrap"><input id="mphone" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" style="flex:1 1 200px"><button class="btn" type="submit">ค้นหา</button></form>
+    <p class="err" id="merr"></p>
+    <div id="mlist"></div>
+  </div>
+</section>
+
+<section data-s="admin" hidden>
+  <div id="login" class="panel" style="max-width:420px">
+    <h2>เข้าสู่หลังบ้าน</h2><p class="sub">สำหรับผู้ดูแลระบบ</p>
+    <form id="lf" novalidate><div class="field"><label for="pin">รหัสแอดมิน</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+    <button class="btn primary" type="submit">เข้าสู่ระบบ</button><p class="err" id="lerr"></p></form>
+  </div>
+  <div id="adm" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="subtabs" id="st">
+      <button data-t="list" aria-pressed="true">รายการนัด</button>
+      <button data-t="sched" aria-pressed="false">ตารางรายวัน / ปิดรอบ</button>
+      <button data-t="hol" aria-pressed="false">วันหยุดพิเศษ</button>
+      <button class="btn sm" id="refresh" type="button">รีเฟรช</button>
+    </div>
+    <div data-t="list">
+      <div class="toolbar">
+        <div class="field"><label for="aw">ช่วงเวลา</label><select id="aw"><option value="up">ที่จะมาถึง</option><option value="all">ทั้งหมด</option></select></div>
+        <div class="field"><label for="as">สถานะ</label><select id="as"><option value="">ทุกสถานะ</option><option value="pending">รอยืนยัน</option><option value="confirmed">ยืนยันแล้ว</option><option value="done">เสร็จสิ้น</option><option value="cancelled">ยกเลิก</option></select></div>
+        <div class="field"><label for="aq">ค้นหา</label><input id="aq" placeholder="ชื่อ เบอร์ หรือรหัสคิว"></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>วัน / รอบ</th><th>ผู้นัด</th><th>รายละเอียด</th><th>ช่องทาง</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div data-t="sched" hidden>
+      <div class="toolbar"><div class="field" style="max-width:260px"><label for="sd">วันที่</label><select id="sd"></select></div></div>
+      <div class="sched" id="sched"></div>
+    </div>
+    <div data-t="hol" hidden>
+      <div class="panel" style="max-width:760px">
+        <h2>เพิ่มวันหยุดพิเศษ</h2>
+        <p class="sub">ใช้เมื่อ ครม. ประกาศวันหยุดเพิ่ม หรือวันที่นักจิตวิทยาไม่สะดวก วันที่เพิ่มจะปิดรับจองทันที ส่วนวันหยุดราชการปกติดึงจาก Google ให้อัตโนมัติ</p>
+        <div class="toolbar">
+          <div class="field"><label for="hd">วันที่</label><input id="hd" type="date"></div>
+          <div class="field" style="flex:2 1 220px"><label for="hn">ชื่อวันหยุด / เหตุผล</label><input id="hn" placeholder="เช่น วันหยุดพิเศษตามมติ ครม."></div>
+          <button class="btn" id="hadd" type="button" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">เพิ่มวันหยุด</button>
+        </div>
+        <div id="hwarn"></div>
+        <h2 style="margin-top:18px">วันหยุดที่ตั้งเอง</h2>
+        <div id="hspecial"><p class="meta">กำลังโหลด…</p></div>
+        <h2 style="margin-top:18px">วันหยุดราชการจาก Google (เฉพาะวันพฤหัส)</h2>
+        <p class="sub">ถ้าวันไหนยังให้บริการตามปกติ กด “เปิดให้บริการ” ได้</p>
+        <div id="hgoogle"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800);};
+const thDate=(ds,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat('th-TH',{...o,timeZone:'UTC'}).format(new Date(ds+'T00:00:00Z'));
+const STATUS={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',done:'เสร็จสิ้น',cancelled:'ยกเลิก',blocked:'ปิดรอบ'};
+/* API_URL: เว้นว่างเมื่อเปิดผ่าน Apps Script / ใส่ URL ที่ลงท้าย /exec เมื่อนำไฟล์นี้ไปวางบน GitHub Pages */
+const API_URL='https://script.google.com/macros/s/....../exec';
+const call=(fn,...args)=>{
+  if(!API_URL&&window.google&&google.script&&google.script.run)
+    return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e))))[fn](...args));
+  if(!API_URL) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL'));
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
+    .then(r=>{if(!r.ok)throw new Error('เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง');return r.json();})
+    .then(j=>{if(!j.ok)throw new Error(j.error);return j.data;});
+};
+const errMsg=e=>String(e.message||e).replace(/^Exception:\s*/,'');
+let D=null,sel={date:null,round:null},PIN='',A=null,manualFor=null;
+
+/* tabs */
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  document.querySelectorAll('[data-s]').forEach(s=>s.hidden=s.dataset.s!==b.dataset.v);});
+
+/* booking */
+function load(){ call('getPublicData').then(d=>{D=d;if(d.viewerEmail&&!$('email').value)$('email').value=d.viewerEmail;renderInfo();renderDays();}).catch(e=>{$('days').innerHTML=`<div class="err">${esc(errMsg(e))}</div>`;}); }
+function renderInfo(){
+  $('title').textContent=D.title;$('subtitle').textContent=`${D.org} · ทุกวันพฤหัสบดี ${D.rounds[0][0]}–${D.rounds[D.rounds.length-1][1]} น.`;
+  const sh=d=>thDate(d,{day:'numeric',month:'short',year:'2-digit'});
+  $('chips').innerHTML=`<div class="desc" style="flex:1 1 100%"><b>${esc(D.description)}</b><br><span class="meta">นัดละ 60 นาที · ให้บริการ ${esc(sh(D.start))} – ${esc(sh(D.end))}</span></div>`
+    +D.rounds.map((r,i)=>`<span class="chip"><b>รอบที่ ${i+1}</b> ${esc(r[0])}–${esc(r[1])} น.</span>`).join('');
+  $('service').innerHTML=D.services.map(s=>`<option>${esc(s)}</option>`).join('');
+}
+let M=null,CV='month';
+try{CV=localStorage.getItem('qb-view')||'month';}catch(_){}
+const okDay=d=>!d.holiday&&d.rounds.some(r=>r.status==='free');
+function renderDays(){
+  if(!D.days.length){$('days').innerHTML='<div class="empty">ยังไม่มีวันที่เปิดให้นัดในช่วงนี้</div>';$('rounds').innerHTML='';return;}
+  if(!sel.date||!okDay(D.days.find(d=>d.date===sel.date)||{rounds:[]})){const f=D.days.find(okDay);sel.date=f?f.date:null;sel.round=null;}
+  document.querySelectorAll('.viewsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cv===CV));
+  if(CV==='strip'){
+    $('days').innerHTML='<div class="days">'+D.days.map(d=>{const dt=new Date(d.date+'T00:00:00Z'),st=d.holiday?'hol':okDay(d)?'free':'full',left=d.rounds.filter(r=>r.status==='free').length;
+      return `<button type="button" class="day${d.holiday?' hol':''}${st==='full'?' full':''}" data-d="${d.date}" aria-pressed="${sel.date===d.date}" ${st==='free'?'':'disabled'} title="${esc(d.holiday||'')}">
+        <span class="s">${thDate(d.date,{weekday:'short'})}</span><span class="n">${dt.getUTCDate()}</span><span class="s">${thDate(d.date,{month:'short',year:'2-digit'})}</span><span class="s t">${st==='hol'?'วันหยุด':st==='free'?'ว่าง '+left+' รอบ':'ไม่ว่าง'}</span></button>`;}).join('')+'</div>';
+    renderRounds();return;
+  }
+  const months=[...new Set(D.days.map(d=>d.date.slice(0,7)))];
+  if(!M||!months.includes(M))M=(sel.date||D.days[0].date).slice(0,7);
+  const [y,m]=M.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)),n=new Date(Date.UTC(y,m,0)).getUTCDate(),map={};
+  D.days.forEach(d=>map[d.date]=d);
+  const mi=months.indexOf(M);
+  let html=`<div class="cal-head"><button type="button" class="cal-nav" data-mv="-1" ${mi<=0?'disabled':''} aria-label="เดือนก่อนหน้า">‹</button><b>${esc(new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric',timeZone:'UTC'}).format(first))}</b><button type="button" class="cal-nav" data-mv="1" ${mi>=months.length-1?'disabled':''} aria-label="เดือนถัดไป">›</button></div><div class="cal-grid">`;
+  html+=['อา','จ','อ','พ','พฤ','ศ','ส'].map((x,i)=>`<div class="dh${i===4?' thu':''}">${x}</div>`).join('');
+  for(let i=0;i<first.getUTCDay();i++)html+='<div></div>';
+  for(let dd=1;dd<=n;dd++){
+    const ds=`${M}-${String(dd).padStart(2,'0')}`,d=map[ds];
+    if(!d){html+=`<div class="cell">${dd}</div>`;continue;}
+    const st=d.holiday?'hol':okDay(d)?'free':'full',left=d.rounds.filter(r=>r.status==='free').length;
+    html+=`<button type="button" class="cell ${st}" data-d="${ds}" aria-pressed="${sel.date===ds}" ${st==='free'?'':'disabled'} title="${esc(d.holiday||'')}" aria-label="${esc(thDate(ds))} ${st==='free'?'ว่าง '+left+' รอบ':st==='hol'?'วันหยุด':'ไม่ว่าง'}"><span class="dn">${dd}</span><span class="dl">${st==='free'?'ว่าง '+left:st==='hol'?'หยุด':'ไม่ว่าง'}</span></button>`;
+  }
+  $('days').innerHTML=html+'</div>';
+  renderRounds();
+}
+function renderRounds(){
+  const d=D.days.find(x=>x.date===sel.date);
+  if(!d){$('rounds').innerHTML='';$('rhint').textContent='ไม่มีรอบว่างในช่วงที่เปิดให้จอง';renderSum();return;}
+  $('rhint').textContent=`${thDate(d.date)} · ว่าง ${d.rounds.filter(r=>r.status==='free').length} จาก ${d.rounds.length} รอบ`;
+  $('rounds').innerHTML=d.rounds.map(r=>`<button type="button" class="round" data-r="${r.n}" aria-pressed="${sel.round===r.n}" ${r.status!=='free'?'disabled':''}><span class="rn">รอบที่ ${r.n}</span><span class="rt">${r.start}–${r.end} น.</span><span class="rs">${{free:'ว่าง',busy:'ไม่ว่าง',past:'เลยเวลาแล้ว'}[r.status]}</span></button>`).join('');
+  renderSum();
+}
+function renderSum(){
+  const d=D&&D.days.find(x=>x.date===sel.date),r=d&&d.rounds.find(x=>x.n===sel.round);
+  $('sum').innerHTML=r?`${esc(thDate(d.date))}<br>รอบที่ ${r.n} · <b>${r.start}–${r.end}</b> น.`:'ยังไม่ได้เลือกรอบ เลือกวันและรอบก่อน';
+  $('go').disabled=!r;
+}
+$('days').addEventListener('click',e=>{
+  const mv=e.target.closest('[data-mv]');if(mv&&!mv.disabled){const months=[...new Set(D.days.map(d=>d.date.slice(0,7)))];M=months[months.indexOf(M)+Number(mv.dataset.mv)]||M;renderDays();return;}
+  const b=e.target.closest('.cell[data-d],.day[data-d]');if(!b||b.disabled)return;sel={date:b.dataset.d,round:null};M=sel.date.slice(0,7);renderDays();});
+document.querySelector('.viewsw').addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b||!D)return;CV=b.dataset.cv;try{localStorage.setItem('qb-view',CV);}catch(_){}if(sel.date)M=sel.date.slice(0,7);renderDays();});
+$('rounds').addEventListener('click',e=>{const b=e.target.closest('.round');if(!b||b.disabled)return;sel.round=+b.dataset.r;renderRounds();if(innerWidth<820)$('sum').scrollIntoView({behavior:'smooth',block:'center'});});
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();$('err').textContent='';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){$('err').textContent='กรอกอีเมลให้ถูกต้อง เพื่อรับอีเมลยืนยันการจอง';$('email').focus();return;}
+  const go=$('go');go.disabled=true;go.textContent='กำลังจอง…';
+  call('book',{date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:$('position').value,age:$('age').value,affiliation:$('aff').value,phone:$('phone').value,email:$('email').value,note:$('note').value,service:$('service').value})
+  .then(b=>{
+    $('done').innerHTML=`<div class="ticket"><div class="body"><span class="pill ${esc(b.status)}">${STATUS[b.status]}</span>
+      <div class="when">${esc(thDate(b.date))}</div><div class="meta">รอบที่ ${b.round} · ${esc(b.start)}–${esc(b.end)} น. · ${esc(b.name)} · ${esc(b.service)}</div>
+      <p class="meta">${b.mailed?`ส่งอีเมลยืนยันการจองไปที่ <b>${esc(b.email)}</b> แล้ว (ถ้าไม่เห็นในกล่องจดหมาย ลองดูในโฟลเดอร์สแปมหรือโปรโมชัน)`:'ส่งอีเมลยืนยันไม่สำเร็จ แต่การจองสำเร็จแล้ว กรุณาจดรหัสคิวไว้'}<br>เก็บรหัสคิวไว้ใช้ยกเลิกหรือเลื่อนนัด โทร. ${esc(D.phone)}</p>
+      <a class="btn sm" href="${esc(b.gcal)}" target="_blank" rel="noopener">＋ เพิ่มลง Google Calendar</a></div>
+      <div class="stub"><span class="label" style="color:inherit">รหัสคิว</span><span class="code">${esc(b.code)}</span></div></div>`;
+    $('done').scrollIntoView({behavior:'smooth'});$('note').value='';sel.round=null;load();
+  }).catch(x=>{$('err').textContent=errMsg(x);load();})
+  .finally(()=>{go.textContent='ยืนยันการนัด';renderSum();});
+});
+
+/* my bookings */
+$('mf').addEventListener('submit',e=>{e.preventDefault();$('merr').textContent='';$('mlist').innerHTML='<div class="loading">กำลังค้นหา…</div>';
+  call('findMyBookings',$('mphone').value).then(list=>{
+    $('mlist').innerHTML=list.length?list.map(b=>`<div class="ticket"><div class="body"><span class="pill ${esc(b.status)}">${STATUS[b.status]}</span>
+      <div class="when">${esc(thDate(b.date))}</div><div class="meta">รอบที่ ${esc(b.round)} · ${esc(b.start)}–${esc(b.end)} น. · ${esc(b.service)}</div>
+      <div class="acts" style="margin-top:10px"><a class="btn sm" href="${esc(b.gcal)}" target="_blank" rel="noopener">＋ Google Calendar</a><button class="btn sm bad" data-c="${esc(b.code)}">ยกเลิกนัด</button></div></div>
+      <div class="stub"><span class="label" style="color:inherit">รหัสคิว</span><span class="code">${esc(b.code)}</span></div></div>`).join(''):'<div class="empty">ไม่พบนัดที่จะมาถึงของเบอร์นี้</div>';
+  }).catch(x=>{$('mlist').innerHTML='';$('merr').textContent=errMsg(x);});});
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='กดอีกครั้งเพื่อยืนยัน';return;}
+  b.disabled=true;call('cancelMyBooking',b.dataset.c,$('mphone').value).then(()=>{toast('ยกเลิกนัดแล้ว');$('mf').requestSubmit();load();}).catch(x=>{toast(errMsg(x));b.disabled=false;});});
+
+/* admin */
+try{PIN=sessionStorage.getItem('pin')||'';}catch(_){}
+$('lf').addEventListener('submit',e=>{e.preventDefault();$('lerr').textContent='';const p=$('pin').value;
+  call('adminCheck',p).then(()=>{PIN=p;try{sessionStorage.setItem('pin',p);}catch(_){}showAdmin();}).catch(x=>$('lerr').textContent=errMsg(x));});
+function showAdmin(){$('login').hidden=true;$('adm').hidden=false;loadAdmin();loadHol();}
+function loadAdmin(){$('rows').innerHTML='<tr><td colspan="6" class="loading">กำลังโหลด…</td></tr>';
+  call('adminData',PIN).then(d=>{A=d;renderAdmin();}).catch(x=>{toast(errMsg(x));$('login').hidden=false;$('adm').hidden=true;});}
+$('refresh').addEventListener('click',loadAdmin);
+function todayStr(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());}
+function renderAdmin(){
+  const t=todayStr(),L=A.list.filter(b=>b.status!=='blocked'),live=L.filter(b=>b.status!=='cancelled');
+  const next=A.dates.find(d=>d>=t&&!A.holidays[d]);
+  $('stats').innerHTML=[[next?`วันนัดถัดไป (${thDate(next,{day:'numeric',month:'short'})})`:'วันนัดถัดไป',next?live.filter(b=>b.date===next).length+' / '+A.rounds.length:'–'],
+    ['รอยืนยัน',L.filter(b=>b.status==='pending'&&b.date>=t).length],['นัดที่จะมาถึง',live.filter(b=>b.date>=t).length],['ทั้งหมด',L.length]]
+    .map(([l,v])=>`<div class="stat"><span class="label">${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+  const w=$('aw').value,s=$('as').value,q=$('aq').value.trim().toLowerCase();
+  const rows=L.filter(b=>(w==='all'||b.date>=t)&&(!s||b.status===s)&&(!q||`${b.name} ${b.phone} ${b.code}`.toLowerCase().includes(q)));
+  if(w==='all')rows.reverse();
+  $('rows').innerHTML=rows.length?rows.map(b=>`<tr>
+    <td class="mono" data-l="วัน / รอบ">${esc(thDate(b.date,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}))}<br>รอบ ${esc(b.round)} · ${esc(b.start)}–${esc(b.end)}</td>
+    <td data-l="ผู้นัด"><span><b>${esc(b.name)}</b><br><span class="meta">${esc(b.phone)} ${esc(b.email)}</span>${b.position||b.affiliation||b.age?`<br><span class="meta">${esc([b.position,b.affiliation,b.age?'อายุ '+b.age:''].filter(Boolean).join(' · '))}</span>`:''}</span></td>
+    <td data-l="รายละเอียด"><span>${esc(b.service)}${b.code?`<br><span class="meta mono">${esc(b.code)}</span>`:''}${b.note?`<br><span class="meta">${esc(b.note)}</span>`:''}</span></td>
+    <td data-l="ช่องทาง">${esc(b.source)}</td>
+    <td data-l="สถานะ"><span class="pill ${esc(b.status)}">${STATUS[b.status]||esc(b.status)}</span></td>
+    <td data-l="จัดการ"><div class="acts">${b.id.startsWith('ev:')?'<span class="meta">จัดการใน Google Calendar</span>':`
+      ${b.status==='pending'?`<button class="btn sm ok" data-a="confirmed" data-id="${esc(b.id)}">ยืนยัน</button>`:''}
+      ${b.status==='confirmed'?`<button class="btn sm ok" data-a="done" data-id="${esc(b.id)}">เสร็จสิ้น</button>`:''}
+      ${b.status!=='cancelled'&&b.status!=='done'?`<button class="btn sm bad" data-a="cancelled" data-id="${esc(b.id)}">ยกเลิก</button>`:''}`}</div></td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty" style="border:0">ไม่มีรายการ</td></tr>';
+  const sd=$('sd'),cur=sd.value;sd.innerHTML=A.dates.map(d=>`<option value="${d}">${esc(thDate(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}${A.holidays[d]?' (วันหยุด)':''}</option>`).join('');if(A.dates.includes(cur))sd.value=cur;
+  renderSched();renderHol();
+}
+['aw','as'].forEach(id=>$(id).addEventListener('change',renderAdmin));$('aq').addEventListener('input',renderAdmin);
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='cancelled'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='ยืนยันยกเลิก?';return;}
+  b.disabled=true;call('adminSetStatus',PIN,b.dataset.id,b.dataset.a).then(()=>{toast('บันทึกแล้ว');loadAdmin();}).catch(x=>{toast(errMsg(x));b.disabled=false;});});
+$('st').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  document.querySelectorAll('#st [data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('#adm > [data-t]').forEach(s=>s.hidden=s.dataset.t!==b.dataset.t);});
+function renderSched(){
+  const d=$('sd').value,el=$('sched');if(!d){el.innerHTML='<div class="empty" style="border:0">ไม่มีวันเปิดนัดในช่วงนี้</div>';return;}
+  const h=A.holidays[d];
+  const by={};A.list.filter(b=>b.date===d&&b.status!=='cancelled').forEach(b=>by[b.start]=b);
+  const rounds=A.rounds;
+  el.innerHTML=(h?`<div class="srow blocked"><span>ทั้งวัน</span><span>วันหยุด: ${esc(h)}</span><span></span></div>`:'')+rounds.map((r,i)=>{
+    const b=by[r[0]],lbl=`<span class="mono">รอบ ${i+1} · ${r[0]}–${r[1]}</span>`;
+    if(b&&b.status==='blocked')return `<div class="srow blocked">${lbl}<span>ปิดรอบนี้</span><button class="btn sm" data-ub="${esc(b.eventId)}">เปิดรอบ</button></div>`;
+    if(b)return `<div class="srow">${lbl}<span><b>${esc(b.name)}</b> · ${esc(b.phone)} · ${esc(b.source)}</span><span class="pill ${esc(b.status)}">${STATUS[b.status]}</span></div>`;
+    if(h)return `<div class="srow">${lbl}<span class="meta">—</span><span></span></div>`;
+    const open=manualFor===i+1;
+    return `<div class="srow">${lbl}<span class="meta">ว่าง</span><span class="acts"><button class="btn sm" data-m="${i+1}">${open?'ปิดฟอร์ม':'บันทึกนัด (โทร/walk-in)'}</button><button class="btn sm" data-b="${i+1}">ปิดรอบนี้</button></span></div>`
+      +(open?`<div class="manual"><input id="mn" placeholder="ชื่อผู้นัด"><input id="mp" placeholder="เบอร์โทร"><input id="me" type="email" placeholder="อีเมล (ถ้ามี จะส่งเมลยืนยัน)"><select id="ms"><option>โทรศัพท์</option><option>Walk-in</option><option>อื่นๆ</option></select><button class="btn sm ok" data-ms="${i+1}">บันทึก</button></div>`:'');
+  }).join('');
+}
+$('sd').addEventListener('change',()=>{manualFor=null;renderSched();});
+$('sched').addEventListener('click',e=>{
+  const d=$('sd').value,m=e.target.closest('[data-m]'),bk=e.target.closest('[data-b]'),ub=e.target.closest('[data-ub]'),ms=e.target.closest('[data-ms]');
+  if(m){manualFor=manualFor===+m.dataset.m?null:+m.dataset.m;renderSched();return;}
+  const done=p=>p.then(()=>{toast('บันทึกแล้ว');manualFor=null;loadAdmin();load();}).catch(x=>toast(errMsg(x)));
+  if(bk){bk.disabled=true;done(call('adminBlock',PIN,d,+bk.dataset.b));}
+  if(ub){ub.disabled=true;done(call('adminDeleteEvent',PIN,ub.dataset.ub));}
+  if(ms){ms.disabled=true;done(call('adminAddBooking',PIN,{date:d,round:+ms.dataset.ms,name:$('mn').value,phone:$('mp').value,email:$('me').value,source:$('ms').value}));}
+});
+let H=null;
+const hDate=d=>thDate(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function loadHol(){call('adminHolidays',PIN).then(h=>{H=h;renderHol();}).catch(x=>toast(errMsg(x)));}
+function renderHol(){
+  if(!H)return;
+  $('hspecial').innerHTML=H.special.length?'<div class="sched">'+H.special.map(h=>`<div class="srow${h.type==='close'?' blocked':''}"><span class="mono">${esc(hDate(h.date))}</span>
+    <span>${h.type==='open'?'<span class="pill confirmed">เปิดให้บริการ</span> ':'<span class="pill cancelled">หยุด</span> '}${esc(h.name)}${h.type==='close'&&h.bookings?` · <b style="color:var(--bad)">มีนัดค้าง ${h.bookings} รายการ</b>`:''}${!h.serviceDay&&h.type==='close'?' <span class="meta">(ไม่ใช่วันเปิดนัดอยู่แล้ว)</span>':''}</span>
+    <span class="acts">${h.type==='close'&&h.bookings?`<button class="btn sm bad" data-hc="${h.date}">ยกเลิกนัดวันนี้</button>`:''}<button class="btn sm" data-hr="${h.date}">ลบ</button></span></div>`).join('')+'</div>':'<p class="meta">ยังไม่มี</p>';
+  $('hgoogle').innerHTML=H.google.length?'<div class="sched">'+H.google.map(h=>`<div class="srow${h.opened?'':' blocked'}"><span class="mono">${esc(hDate(h.date))}</span><span>${esc(h.name)}${h.opened?' · <span class="pill confirmed">เปิดให้บริการ</span>':''}</span>
+    <span>${h.opened?`<button class="btn sm" data-hr="${h.date}">กลับเป็นวันหยุด</button>`:`<button class="btn sm" data-ho="${h.date}" data-hn="${esc(h.name)}">เปิดให้บริการ</button>`}</span></div>`).join('')+'</div>':'<p class="meta">ไม่มีวันหยุดราชการที่ตรงกับวันพฤหัสในช่วงให้บริการ</p>';
+}
+function afterHol(msg){toast(msg);H=null;loadHol();loadAdmin();load();}
+function warnCancel(d,n){
+  $('hwarn').innerHTML=n?`<div class="notice" style="background:var(--bad-soft);color:var(--bad);border-radius:14px;padding:12px 16px;margin-top:8px">วันที่ ${esc(hDate(d))} มีนัดที่จองไว้แล้ว ${n} รายการ
+    <div class="acts" style="margin-top:8px"><button class="btn sm bad" data-hc="${d}">ยกเลิกนัดทั้งหมดและส่งอีเมลแจ้งผู้จอง</button><button class="btn sm" data-hx="1">เก็บนัดไว้ก่อน</button></div></div>`:'';
+}
+$('hadd').addEventListener('click',()=>{const d=$('hd').value,n=$('hn').value.trim();if(!d){toast('เลือกวันที่');return;}
+  const b=$('hadd');b.disabled=true;
+  call('adminAddHoliday',PIN,d,n,'close').then(res=>{$('hd').value='';$('hn').value='';warnCancel(d,res.bookings);afterHol('เพิ่มวันหยุดแล้ว ปิดรับจองวันนั้นแล้ว');}).catch(x=>toast(errMsg(x))).finally(()=>b.disabled=false);});
+$('adm').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-hr]'),op=e.target.closest('[data-ho]'),cd=e.target.closest('[data-hc]'),hx=e.target.closest('[data-hx]');
+  if(hx){$('hwarn').innerHTML='';return;}
+  if(rm){rm.disabled=true;call('adminRemoveHoliday',PIN,rm.dataset.hr).then(()=>afterHol('บันทึกแล้ว')).catch(x=>{toast(errMsg(x));rm.disabled=false;});}
+  if(op){op.disabled=true;call('adminAddHoliday',PIN,op.dataset.ho,'เปิดให้บริการ ('+op.dataset.hn+')','open').then(()=>afterHol('เปิดให้จองวันนี้แล้ว')).catch(x=>{toast(errMsg(x));op.disabled=false;});}
+  if(cd){if(cd.dataset.ok!=='1'){cd.dataset.ok='1';cd.textContent='กดอีกครั้งเพื่อยืนยันการยกเลิก';return;}
+    cd.disabled=true;const h=H&&H.special.find(x=>x.date===cd.dataset.hc);
+    call('adminCancelDay',PIN,cd.dataset.hc,h?h.name:'วันหยุดพิเศษ').then(n=>{$('hwarn').innerHTML='';afterHol(`ยกเลิก ${n} นัด และส่งอีเมลแจ้งผู้จองแล้ว`);}).catch(x=>{toast(errMsg(x));cd.disabled=false;});}
+});
+
+if(PIN)call('adminCheck',PIN).then(()=>showAdmin()).catch(()=>{PIN='';});
+load();
+</script>
+</body>
+</html>

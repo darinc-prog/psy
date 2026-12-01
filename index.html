@@ -176,7 +176,6 @@ tr:last-child td{border-bottom:0}
       <h2>3. ข้อมูลผู้นัด</h2>
       <div class="summary" id="sum">ยังไม่ได้เลือกรอบ</div>
       <form id="f" novalidate>
-        <div class="field"><label for="service">รูปแบบการปรึกษา</label><select id="service"></select></div>
         <div class="two"><div class="field"><label for="first">ชื่อ</label><input id="first" autocomplete="given-name"></div>
           <div class="field"><label for="last">นามสกุล</label><input id="last" autocomplete="family-name"></div></div>
         <div class="field"><label for="email">อีเมล</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required><span class="meta" style="font-size:.8rem">ใช้รับอีเมลยืนยันการจองและนัดในปฏิทิน</span></div>
@@ -259,7 +258,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t
 const thDate=(ds,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat('th-TH',{...o,timeZone:'UTC'}).format(new Date(ds+'T00:00:00Z'));
 const STATUS={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',done:'เสร็จสิ้น',cancelled:'ยกเลิก',blocked:'ปิดรอบ'};
 /* API_URL: เว้นว่างเมื่อเปิดผ่าน Apps Script / ใส่ URL ที่ลงท้าย /exec เมื่อนำไฟล์นี้ไปวางบน GitHub Pages */
-const API_URL='https://script.google.com/macros/s/....../exec';
+const API_URL='const API_URL='https://script.google.com/macros/s/AKfy....../exec';';
 const call=(fn,...args)=>{
   if(!API_URL&&window.google&&google.script&&google.script.run)
     return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e))))[fn](...args));
@@ -268,7 +267,7 @@ const call=(fn,...args)=>{
     .then(r=>{if(!r.ok)throw new Error('เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง');return r.json();})
     .then(j=>{if(!j.ok)throw new Error(j.error);return j.data;});
 };
-const errMsg=e=>String(e.message||e).replace(/^Exception:\s*/,'');
+const errMsg=e=>{const m=String(e.message||e).replace(/^Exception:\s*/,'');return /failed to fetch|networkerror|load failed/i.test(m)?'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่อีกครั้ง หรือโทร. 1189':m;};
 let D=null,sel={date:null,round:null},PIN='',A=null,manualFor=null;
 
 /* tabs */
@@ -283,7 +282,6 @@ function renderInfo(){
   const sh=d=>thDate(d,{day:'numeric',month:'short',year:'2-digit'});
   $('chips').innerHTML=`<div class="desc" style="flex:1 1 100%"><b>${esc(D.description)}</b><br><span class="meta">นัดละ 60 นาที · ให้บริการ ${esc(sh(D.start))} – ${esc(sh(D.end))}</span></div>`
     +D.rounds.map((r,i)=>`<span class="chip"><b>รอบที่ ${i+1}</b> ${esc(r[0])}–${esc(r[1])} น.</span>`).join('');
-  $('service').innerHTML=D.services.map(s=>`<option>${esc(s)}</option>`).join('');
 }
 let M=null,CV='month';
 try{CV=localStorage.getItem('qb-view')||'month';}catch(_){}
@@ -336,7 +334,7 @@ $('f').addEventListener('submit',e=>{
   e.preventDefault();$('err').textContent='';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){$('err').textContent='กรอกอีเมลให้ถูกต้อง เพื่อรับอีเมลยืนยันการจอง';$('email').focus();return;}
   const go=$('go');go.disabled=true;go.textContent='กำลังจอง…';
-  call('book',{date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:$('position').value,age:$('age').value,affiliation:$('aff').value,phone:$('phone').value,email:$('email').value,note:$('note').value,service:$('service').value})
+  call('book',{date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:$('position').value,age:$('age').value,affiliation:$('aff').value,phone:$('phone').value,email:$('email').value,note:$('note').value})
   .then(b=>{
     $('done').innerHTML=`<div class="ticket"><div class="body"><span class="pill ${esc(b.status)}">${STATUS[b.status]}</span>
       <div class="when">${esc(thDate(b.date))}</div><div class="meta">รอบที่ ${b.round} · ${esc(b.start)}–${esc(b.end)} น. · ${esc(b.name)} · ${esc(b.service)}</div>

@@ -184,6 +184,7 @@ tr:last-child td{border-bottom:0}
           <div class="field"><label for="age">อายุ</label><input id="age" type="number" inputmode="numeric" min="1" max="120"></div></div>
         <div class="field"><label for="aff">สังกัด</label><input id="aff" placeholder="เช่น ภาควิชา / หน่วยงาน"></div>
         <div class="field"><label for="note">เรื่องที่อยากปรึกษาเบื้องต้น (ไม่บังคับ)</label><textarea id="note"></textarea></div>
+        <label class="consent" for="consent" style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.85rem;margin:4px 0 12px"><input type="checkbox" id="consent" style="width:auto;margin-top:4px"><span>ข้าพเจ้ายินยอมให้หน่วยทรัพยากรมนุษย์ คณะวิศวกรรมศาสตร์ เก็บและใช้ข้อมูลข้างต้นเพื่อการนัดหมายและติดต่อกลับเท่านั้น ข้อมูลจะเปิดเผยเฉพาะผู้ดูแลระบบและนักจิตวิทยา</span></label>
         <button class="btn primary" id="go" type="submit" disabled>ยืนยันการนัด</button>
         <p class="err" id="err" role="alert"></p>
         <div class="secret">🔒 คำปรึกษาของท่านจะถูกเก็บเป็นความลับระหว่างท่านและนักจิตวิทยาเท่านั้น</div>
@@ -196,8 +197,8 @@ tr:last-child td{border-bottom:0}
 <section data-s="mine" hidden>
   <div class="panel" style="max-width:640px">
     <h2>ดูหรือยกเลิกนัดของฉัน</h2>
-    <p class="sub">กรอกเบอร์โทรที่ใช้ตอนจอง</p>
-    <form id="mf" novalidate style="display:flex;gap:8px;flex-wrap:wrap"><input id="mphone" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx" style="flex:1 1 200px"><button class="btn" type="submit">ค้นหา</button></form>
+    <p class="sub">กรอกเบอร์โทรและอีเมลที่ใช้ตอนจอง (ใช้ทั้งสองอย่างเพื่อรักษาความเป็นส่วนตัวของท่าน)</p>
+    <form id="mf" novalidate style="display:flex;gap:8px;flex-wrap:wrap"><input id="mphone" type="tel" inputmode="tel" placeholder="เบอร์โทร 08x-xxx-xxxx" aria-label="เบอร์โทรที่ใช้จอง" style="flex:1 1 180px"><input id="memail" type="email" inputmode="email" placeholder="อีเมลที่ใช้จอง" aria-label="อีเมลที่ใช้จอง" style="flex:1 1 220px"><button class="btn" type="submit">ค้นหา</button></form>
     <p class="err" id="merr"></p>
     <div id="mlist"></div>
   </div>
@@ -206,8 +207,9 @@ tr:last-child td{border-bottom:0}
 <section data-s="admin" hidden>
   <div id="login" class="panel" style="max-width:420px">
     <h2>เข้าสู่หลังบ้าน</h2><p class="sub">สำหรับผู้ดูแลระบบ</p>
-    <form id="lf" novalidate><div class="field"><label for="pin">รหัสแอดมิน</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"></div>
+    <form id="lf" novalidate><div class="field"><label for="pin">รหัสแอดมิน</label><input id="pin" type="password" autocomplete="current-password"></div>
     <button class="btn primary" type="submit">เข้าสู่ระบบ</button><p class="err" id="lerr"></p></form>
+    <p class="meta" style="font-size:.8rem;margin-top:8px">ระบบจะออกจากหลังบ้านอัตโนมัติเมื่อไม่ได้ใช้งาน 2 ชั่วโมง หรือเมื่อปิดแท็บ</p>
   </div>
   <div id="adm" hidden>
     <div class="stats" id="stats"></div>
@@ -216,6 +218,7 @@ tr:last-child td{border-bottom:0}
       <button data-t="sched" aria-pressed="false">ตารางรายวัน / ปิดรอบ</button>
       <button data-t="hol" aria-pressed="false">วันหยุดพิเศษ</button>
       <button class="btn sm" id="refresh" type="button">รีเฟรช</button>
+      <button class="btn sm" id="logout" type="button">ออกจากระบบ</button>
     </div>
     <div data-t="list">
       <div class="toolbar">
@@ -258,7 +261,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t
 const thDate=(ds,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat('th-TH',{...o,timeZone:'UTC'}).format(new Date(ds+'T00:00:00Z'));
 const STATUS={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',done:'เสร็จสิ้น',cancelled:'ยกเลิก',blocked:'ปิดรอบ'};
 /* API_URL: เว้นว่างเมื่อเปิดผ่าน Apps Script / ใส่ URL ที่ลงท้าย /exec เมื่อนำไฟล์นี้ไปวางบน GitHub Pages */
-const API_URL='const API_URL='https://script.google.com/macros/s/AKfycbyrPBn-nJ8Ll8srKJ_nrsgW3Q5fiIAyJpEpS0Gu-zNWpMK82PJDN0aW-kIOYFQBnVdSbg/exec';';
+const API_URL='https://script.google.com/macros/s/AKfycbyrPBn-nJ8Ll8srKJ_nrsgW3Q5fiIAyJpEpS0Gu-zNWpMK82PJDN0aW-kIOYFQBnVdSbg/exec';
 const call=(fn,...args)=>{
   if(!API_URL&&window.google&&google.script&&google.script.run)
     return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e))))[fn](...args));
@@ -339,9 +342,12 @@ document.querySelector('.viewsw').addEventListener('click',e=>{const b=e.target.
 $('rounds').addEventListener('click',e=>{const b=e.target.closest('.round');if(!b||b.disabled)return;sel.round=+b.dataset.r;renderRounds();if(innerWidth<820)$('sum').scrollIntoView({behavior:'smooth',block:'center'});});
 $('f').addEventListener('submit',e=>{
   e.preventDefault();$('err').textContent='';
+  if(!$('consent').checked){$('err').textContent='กรุณาติ๊กยินยอมการเก็บข้อมูลก่อนยืนยันการนัด';$('consent').focus();return;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){$('err').textContent='กรอกอีเมลให้ถูกต้อง เพื่อรับอีเมลยืนยันการจอง';$('email').focus();return;}
   const go=$('go');go.disabled=true;go.textContent='กำลังจอง…';
-  call('book',{date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:$('position').value,age:$('age').value,affiliation:$('aff').value,phone:$('phone').value,email:$('email').value,note:$('note').value})
+  const payload={date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:$('position').value,age:$('age').value,affiliation:$('aff').value,phone:$('phone').value,email:$('email').value,note:$('note').value,consent:$('consent').checked};
+  const tryBook=(n)=>call('book',payload).catch(x=>{if(n<2&&/พร้อมกันจำนวนมาก|ผู้ใช้งานจำนวนมาก/.test(errMsg(x))){go.textContent='คิวแน่น กำลังลองใหม่…';return new Promise(ok=>setTimeout(ok,1500+Math.random()*2500)).then(()=>tryBook(n+1));}throw x;});
+  tryBook(0)
   .then(b=>{
     $('done').innerHTML=`<div class="ticket"><div class="body"><span class="pill ${esc(b.status)}">${STATUS[b.status]}</span>
       <div class="when">${esc(thDate(b.date))}</div><div class="meta">รอบที่ ${b.round} · ${esc(b.start)}–${esc(b.end)} น. · ${esc(b.name)} · ${esc(b.service)}</div>
@@ -355,23 +361,26 @@ $('f').addEventListener('submit',e=>{
 
 /* my bookings */
 $('mf').addEventListener('submit',e=>{e.preventDefault();$('merr').textContent='';$('mlist').innerHTML='<div class="loading">กำลังค้นหา…</div>';
-  call('findMyBookings',$('mphone').value).then(list=>{
+  call('findMyBookings',$('mphone').value,$('memail').value).then(list=>{
     $('mlist').innerHTML=list.length?list.map(b=>`<div class="ticket"><div class="body"><span class="pill ${esc(b.status)}">${STATUS[b.status]}</span>
       <div class="when">${esc(thDate(b.date))}</div><div class="meta">รอบที่ ${esc(b.round)} · ${esc(b.start)}–${esc(b.end)} น. · ${esc(b.service)}</div>
       <div class="acts" style="margin-top:10px"><a class="btn sm" href="${esc(b.gcal)}" target="_blank" rel="noopener">＋ Google Calendar</a><button class="btn sm bad" data-c="${esc(b.code)}">ยกเลิกนัด</button></div></div>
-      <div class="stub"><span class="label" style="color:inherit">รหัสคิว</span><span class="code">${esc(b.code)}</span></div></div>`).join(''):'<div class="empty">ไม่พบนัดที่จะมาถึงของเบอร์นี้</div>';
+      <div class="stub"><span class="label" style="color:inherit">รหัสคิว</span><span class="code">${esc(b.code)}</span></div></div>`).join(''):'<div class="empty">ไม่พบนัดที่จะมาถึง ตรวจเบอร์โทรและอีเมลให้ตรงกับที่ใช้จอง</div>';
   }).catch(x=>{$('mlist').innerHTML='';$('merr').textContent=errMsg(x);});});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='กดอีกครั้งเพื่อยืนยัน';return;}
-  b.disabled=true;call('cancelMyBooking',b.dataset.c,$('mphone').value).then(()=>{toast('ยกเลิกนัดแล้ว');$('mf').requestSubmit();load();}).catch(x=>{toast(errMsg(x));b.disabled=false;});});
+  b.disabled=true;call('cancelMyBooking',b.dataset.c,$('mphone').value,$('memail').value).then(()=>{toast('ยกเลิกนัดแล้ว');$('mf').requestSubmit();load();}).catch(x=>{toast(errMsg(x));b.disabled=false;});});
 
 /* admin */
-try{PIN=sessionStorage.getItem('pin')||'';}catch(_){}
+/* PIN เก็บ "บัตรผ่าน" ชั่วคราวจากเซิร์ฟเวอร์ ไม่ใช่รหัสแอดมินจริง */
+try{sessionStorage.removeItem('pin');PIN=sessionStorage.getItem('tok')||'';}catch(_){}
 $('lf').addEventListener('submit',e=>{e.preventDefault();$('lerr').textContent='';const p=$('pin').value;
-  call('adminCheck',p).then(()=>{PIN=p;try{sessionStorage.setItem('pin',p);}catch(_){}showAdmin();}).catch(x=>$('lerr').textContent=errMsg(x));});
+  call('adminLogin',p).then(r=>{PIN=r.token;$('pin').value='';try{sessionStorage.setItem('tok',PIN);}catch(_){}showAdmin();toast('ยินดีต้อนรับ '+r.name);}).catch(x=>$('lerr').textContent=errMsg(x));});
+function backToLogin(msg){PIN='';try{sessionStorage.removeItem('tok');}catch(_){}$('login').hidden=false;$('adm').hidden=true;if(msg)$('lerr').textContent=msg;}
+$('logout').addEventListener('click',()=>{call('adminLogout',PIN).catch(()=>{});backToLogin('ออกจากระบบแล้ว');});
 function showAdmin(){$('login').hidden=true;$('adm').hidden=false;loadAdmin();loadHol();}
 function loadAdmin(){$('rows').innerHTML='<tr><td colspan="6" class="loading">กำลังโหลด…</td></tr>';
-  call('adminData',PIN).then(d=>{A=d;renderAdmin();}).catch(x=>{toast(errMsg(x));$('login').hidden=false;$('adm').hidden=true;});}
+  call('adminData',PIN).then(d=>{A=d;renderAdmin();}).catch(x=>{backToLogin(errMsg(x));});}
 $('refresh').addEventListener('click',loadAdmin);
 function todayStr(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());}
 function renderAdmin(){
@@ -457,7 +466,7 @@ $('adm').addEventListener('click',e=>{
     call('adminCancelDay',PIN,cd.dataset.hc,h?h.name:'วันหยุดพิเศษ').then(n=>{$('hwarn').innerHTML='';afterHol(`ยกเลิก ${n} นัด และส่งอีเมลแจ้งผู้จองแล้ว`);}).catch(x=>{toast(errMsg(x));cd.disabled=false;});}
 });
 
-if(PIN)call('adminCheck',PIN).then(()=>showAdmin()).catch(()=>{PIN='';});
+if(PIN)call('adminCheck',PIN).then(()=>showAdmin()).catch(()=>backToLogin(''));
 load();
 </script>
 </body>

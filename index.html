@@ -258,7 +258,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t
 const thDate=(ds,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat('th-TH',{...o,timeZone:'UTC'}).format(new Date(ds+'T00:00:00Z'));
 const STATUS={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',done:'เสร็จสิ้น',cancelled:'ยกเลิก',blocked:'ปิดรอบ'};
 /* API_URL: เว้นว่างเมื่อเปิดผ่าน Apps Script / ใส่ URL ที่ลงท้าย /exec เมื่อนำไฟล์นี้ไปวางบน GitHub Pages */
-const API_URL='const API_URL='https://script.google.com/macros/s/AKfy....../exec';';
+const API_URL='https://script.google.com/macros/s/AKfycbyrPBn-nJ8Ll8srKJ_nrsgW3Q5fiIAyJpEpS0Gu-zNWpMK82PJDN0aW-kIOYFQBnVdSbg/exec';
 const call=(fn,...args)=>{
   if(!API_URL&&window.google&&google.script&&google.script.run)
     return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e))))[fn](...args));

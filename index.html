@@ -258,14 +258,21 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t
 const thDate=(ds,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat('th-TH',{...o,timeZone:'UTC'}).format(new Date(ds+'T00:00:00Z'));
 const STATUS={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',done:'เสร็จสิ้น',cancelled:'ยกเลิก',blocked:'ปิดรอบ'};
 /* API_URL: เว้นว่างเมื่อเปิดผ่าน Apps Script / ใส่ URL ที่ลงท้าย /exec เมื่อนำไฟล์นี้ไปวางบน GitHub Pages */
-const API_URL='https://script.google.com/macros/s/AKfycbyrPBn-nJ8Ll8srKJ_nrsgW3Q5fiIAyJpEpS0Gu-zNWpMK82PJDN0aW-kIOYFQBnVdSbg/exec';
+const API_URL='const API_URL='https://script.google.com/macros/s/AKfycbyrPBn-nJ8Ll8srKJ_nrsgW3Q5fiIAyJpEpS0Gu-zNWpMK82PJDN0aW-kIOYFQBnVdSbg/exec';';
 const call=(fn,...args)=>{
   if(!API_URL&&window.google&&google.script&&google.script.run)
     return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e))))[fn](...args));
   if(!API_URL) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL'));
-  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
-    .then(r=>{if(!r.ok)throw new Error('เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง');return r.json();})
-    .then(j=>{if(!j.ok)throw new Error(j.error);return j.data;});
+  // เรียก Apps Script ผ่าน <script> (JSONP) เพื่อเลี่ยงการบล็อกข้ามโดเมนของเบราว์เซอร์
+  return new Promise((res,rej)=>{
+    const cb='__qcb'+Date.now().toString(36)+Math.floor(Math.random()*1e6),sc=document.createElement('script');
+    const done=()=>{clearTimeout(t);try{delete window[cb];}catch(_){window[cb]=undefined;}sc.remove();};
+    const t=setTimeout(()=>{done();rej(new Error('failed to fetch'));},45000);
+    window[cb]=j=>{done();j&&j.ok?res(j.data):rej(new Error((j&&j.error)||'เกิดข้อผิดพลาด'));};
+    sc.onerror=()=>{done();rej(new Error('failed to fetch'));};
+    sc.src=API_URL+'?fn='+encodeURIComponent(fn)+'&args='+encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();
+    document.body.appendChild(sc);
+  });
 };
 const errMsg=e=>{const m=String(e.message||e).replace(/^Exception:\s*/,'');return /failed to fetch|networkerror|load failed/i.test(m)?'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่อีกครั้ง หรือโทร. 1189':m;};
 let D=null,sel={date:null,round:null},PIN='',A=null,manualFor=null;

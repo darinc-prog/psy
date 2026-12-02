@@ -225,6 +225,7 @@ tr:last-child td{border-bottom:0}
         <div class="field"><label for="aw">ช่วงเวลา</label><select id="aw"><option value="up">ที่จะมาถึง</option><option value="all">ทั้งหมด</option></select></div>
         <div class="field"><label for="as">สถานะ</label><select id="as"><option value="">ทุกสถานะ</option><option value="pending">รอยืนยัน</option><option value="confirmed">ยืนยันแล้ว</option><option value="done">เสร็จสิ้น</option><option value="cancelled">ยกเลิก</option></select></div>
         <div class="field"><label for="aq">ค้นหา</label><input id="aq" placeholder="ชื่อ เบอร์ หรือรหัสคิว"></div>
+        <button class="btn" id="importCal" type="button" title="ดึงนัดเดิมจาก Google Calendar (หน้านัดหมาย Google เก่า) เข้าระบบ">นำเข้านัดจากปฏิทินเดิม</button>
       </div>
       <div class="tw"><table><thead><tr><th>วัน / รอบ</th><th>ผู้นัด</th><th>รายละเอียด</th><th>ช่องทาง</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>
@@ -382,6 +383,11 @@ function showAdmin(){$('login').hidden=true;$('adm').hidden=false;loadAdmin();lo
 function loadAdmin(){$('rows').innerHTML='<tr><td colspan="6" class="loading">กำลังโหลด…</td></tr>';
   call('adminData',PIN).then(d=>{A=d;renderAdmin();}).catch(x=>{backToLogin(errMsg(x));});}
 $('refresh').addEventListener('click',loadAdmin);
+$('importCal').addEventListener('click',()=>{const b=$('importCal');
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='กดอีกครั้งเพื่อนำเข้า (ไม่ส่งอีเมลหาผู้จอง)';return;}
+  b.disabled=true;b.textContent='กำลังนำเข้า…';
+  call('adminImportCalendar',PIN).then(r=>{toast(r.added?`นำเข้า ${r.added} นัดแล้ว`+(r.withoutEmail?` (${r.withoutEmail} นัดไม่มีอีเมล)`:''):'ไม่มีนัดใหม่ให้นำเข้า (นำเข้าครบแล้ว)');$('aw').value='all';loadAdmin();})
+  .catch(x=>toast(errMsg(x))).finally(()=>{b.disabled=false;b.dataset.ok='';b.textContent='นำเข้านัดจากปฏิทินเดิม';});});
 function todayStr(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());}
 function renderAdmin(){
   const t=todayStr(),L=A.list.filter(b=>b.status!=='blocked'),live=L.filter(b=>b.status!=='cancelled');

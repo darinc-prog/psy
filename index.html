@@ -386,7 +386,7 @@ $('refresh').addEventListener('click',loadAdmin);
 $('importCal').addEventListener('click',()=>{const b=$('importCal');
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='กดอีกครั้งเพื่อนำเข้า (ไม่ส่งอีเมลหาผู้จอง)';return;}
   b.disabled=true;b.textContent='กำลังนำเข้า…';
-  call('adminImportCalendar',PIN).then(r=>{toast(r.added?`นำเข้า ${r.added} นัดแล้ว`+(r.withoutEmail?` (${r.withoutEmail} นัดไม่มีอีเมล)`:''):'ไม่มีนัดใหม่ให้นำเข้า (นำเข้าครบแล้ว)');$('aw').value='all';loadAdmin();})
+  call('adminImportCalendar',PIN).then(r=>{toast((r.added||r.updated)?`นำเข้าใหม่ ${r.added} นัด · แก้ข้อมูล ${r.updated||0} นัด`+(r.withoutEmail?` · ${r.withoutEmail} นัดไม่มีอีเมลผู้จอง`:''):'ข้อมูลตรงกับปฏิทินครบแล้ว ไม่มีอะไรต้องนำเข้า');$('aw').value='all';loadAdmin();})
   .catch(x=>toast(errMsg(x))).finally(()=>{b.disabled=false;b.dataset.ok='';b.textContent='นำเข้านัดจากปฏิทินเดิม';});});
 function todayStr(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());}
 function renderAdmin(){

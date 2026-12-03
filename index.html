@@ -84,6 +84,8 @@ button.cell[aria-pressed="true"]{background:var(--accent);border-color:var(--acc
 .round[disabled]{background:var(--sunk);border-color:transparent;cursor:not-allowed}
 .round[disabled] .rt{color:var(--muted);text-decoration:line-through} .round[disabled] .rs{color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.req{color:var(--bad);font-size:.78rem;font-weight:500;margin-left:2px}
+.field input.invalid{border-color:var(--bad);background:var(--bad-soft)}
 label{font-size:.85rem;font-weight:500}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;width:100%}
 textarea{min-height:64px;resize:vertical}
@@ -176,13 +178,13 @@ tr:last-child td{border-bottom:0}
       <h2>3. ข้อมูลผู้นัด</h2>
       <div class="summary" id="sum">ยังไม่ได้เลือกรอบ</div>
       <form id="f" novalidate>
-        <div class="two"><div class="field"><label for="first">ชื่อ</label><input id="first" autocomplete="given-name"></div>
-          <div class="field"><label for="last">นามสกุล</label><input id="last" autocomplete="family-name"></div></div>
-        <div class="field"><label for="email">อีเมล</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required><span class="meta" style="font-size:.8rem">ใช้รับอีเมลยืนยันการจองและนัดในปฏิทิน</span></div>
-        <div class="field"><label for="phone">เบอร์โทรศัพท์</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"></div>
-        <div class="two"><div class="field"><label for="position">ตำแหน่ง</label><input id="position" autocomplete="organization-title"></div>
-          <div class="field"><label for="age">อายุ</label><input id="age" type="number" inputmode="numeric" min="1" max="120"></div></div>
-        <div class="field"><label for="aff">สังกัด</label><input id="aff" placeholder="เช่น ภาควิชา / หน่วยงาน"></div>
+        <div class="two"><div class="field"><label for="first">ชื่อ <span class="req">*จำเป็น</span></label><input id="first" required aria-required="true" autocomplete="given-name"></div>
+          <div class="field"><label for="last">นามสกุล <span class="req">*จำเป็น</span></label><input id="last" required aria-required="true" autocomplete="family-name"></div></div>
+        <div class="field"><label for="email">อีเมล <span class="req">*จำเป็น</span></label><input id="email" required aria-required="true" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"><span class="meta" style="font-size:.8rem">ใช้รับอีเมลยืนยันการจองและนัดในปฏิทิน</span></div>
+        <div class="field"><label for="phone">เบอร์โทรศัพท์ <span class="req">*จำเป็น</span></label><input id="phone" required aria-required="true" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"></div>
+        <div class="two"><div class="field"><label for="position">ตำแหน่ง <span class="req">*จำเป็น</span></label><input id="position" required aria-required="true" autocomplete="organization-title"></div>
+          <div class="field"><label for="age">อายุ <span class="req">*จำเป็น</span></label><input id="age" required aria-required="true" type="number" inputmode="numeric" min="1" max="120"></div></div>
+        <div class="field"><label for="aff">สังกัด <span class="req">*จำเป็น</span></label><input id="aff" required aria-required="true" placeholder="เช่น ภาควิชา / หน่วยงาน"></div>
         <div class="field"><label for="note">เรื่องที่อยากปรึกษาเบื้องต้น (ไม่บังคับ)</label><textarea id="note"></textarea></div>
         <label class="consent" for="consent" style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.85rem;margin:4px 0 12px"><input type="checkbox" id="consent" style="width:auto;margin-top:4px"><span>ข้าพเจ้ายินยอมให้หน่วยทรัพยากรมนุษย์ คณะวิศวกรรมศาสตร์ เก็บและใช้ข้อมูลข้างต้นเพื่อการนัดหมายและติดต่อกลับเท่านั้น ข้อมูลจะเปิดเผยเฉพาะผู้ดูแลระบบและนักจิตวิทยา</span></label>
         <button class="btn primary" id="go" type="submit" disabled>ยืนยันการนัด</button>
@@ -223,7 +225,7 @@ tr:last-child td{border-bottom:0}
     <div data-t="list">
       <div class="toolbar">
         <div class="field"><label for="aw">ช่วงเวลา</label><select id="aw"><option value="up">ที่จะมาถึง</option><option value="all">ทั้งหมด</option></select></div>
-        <div class="field"><label for="as">สถานะ</label><select id="as"><option value="">ทุกสถานะ</option><option value="pending">รอยืนยัน</option><option value="confirmed">ยืนยันแล้ว</option><option value="done">เสร็จสิ้น</option><option value="cancelled">ยกเลิก</option></select></div>
+        <div class="field"><label for="as">สถานะ</label><select id="as"><option value="">ทุกสถานะ</option><option value="pending">รอยืนยัน</option><option value="confirmed">ยืนยันแล้ว</option><option value="done">เสร็จสิ้น</option></select></div>
         <div class="field"><label for="aq">ค้นหา</label><input id="aq" placeholder="ชื่อ เบอร์ หรือรหัสคิว"></div>
         <button class="btn" id="importCal" type="button" title="ดึงนัดเดิมจาก Google Calendar (หน้านัดหมาย Google เก่า) เข้าระบบ">นำเข้านัดจากปฏิทินเดิม</button>
       </div>
@@ -343,6 +345,10 @@ document.querySelector('.viewsw').addEventListener('click',e=>{const b=e.target.
 $('rounds').addEventListener('click',e=>{const b=e.target.closest('.round');if(!b||b.disabled)return;sel.round=+b.dataset.r;renderRounds();if(innerWidth<820)$('sum').scrollIntoView({behavior:'smooth',block:'center'});});
 $('f').addEventListener('submit',e=>{
   e.preventDefault();$('err').textContent='';
+  const need=[['first','กรอกชื่อ'],['last','กรอกนามสกุล'],['email','กรอกอีเมล'],['phone','กรอกเบอร์โทรศัพท์'],['position','กรอกตำแหน่ง'],['age','กรอกอายุ'],['aff','กรอกสังกัด']];
+  document.querySelectorAll('#f input.invalid').forEach(x=>x.classList.remove('invalid'));
+  const miss=need.filter(([id])=>!$(id).value.trim());
+  if(miss.length){miss.forEach(([id])=>$(id).classList.add('invalid'));$('err').textContent=miss[0][1]+(miss.length>1?` (ยังขาดอีก ${miss.length-1} ช่อง)`:'');$(miss[0][0]).focus();return;}
   if(!$('consent').checked){$('err').textContent='กรุณาติ๊กยินยอมการเก็บข้อมูลก่อนยืนยันการนัด';$('consent').focus();return;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){$('err').textContent='กรอกอีเมลให้ถูกต้อง เพื่อรับอีเมลยืนยันการจอง';$('email').focus();return;}
   const go=$('go');go.disabled=true;go.textContent='กำลังจอง…';
@@ -376,10 +382,10 @@ $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(
 /* PIN เก็บ "บัตรผ่าน" ชั่วคราวจากเซิร์ฟเวอร์ ไม่ใช่รหัสแอดมินจริง */
 try{sessionStorage.removeItem('pin');PIN=sessionStorage.getItem('tok')||'';}catch(_){}
 $('lf').addEventListener('submit',e=>{e.preventDefault();$('lerr').textContent='';const p=$('pin').value;
-  call('adminLogin',p).then(r=>{PIN=r.token;$('pin').value='';try{sessionStorage.setItem('tok',PIN);}catch(_){}showAdmin();toast('ยินดีต้อนรับ '+r.name);}).catch(x=>$('lerr').textContent=errMsg(x));});
+  call('adminLogin',p).then(r=>{PIN=r.token;$('pin').value='';try{sessionStorage.setItem('tok',PIN);}catch(_){}showAdmin(r.data);toast('ยินดีต้อนรับ '+r.name);}).catch(x=>$('lerr').textContent=errMsg(x));});
 function backToLogin(msg){PIN='';try{sessionStorage.removeItem('tok');}catch(_){}$('login').hidden=false;$('adm').hidden=true;if(msg)$('lerr').textContent=msg;}
 $('logout').addEventListener('click',()=>{call('adminLogout',PIN).catch(()=>{});backToLogin('ออกจากระบบแล้ว');});
-function showAdmin(){$('login').hidden=true;$('adm').hidden=false;loadAdmin();loadHol();}
+function showAdmin(pre){$('login').hidden=true;$('adm').hidden=false;if(pre){A=pre;renderAdmin();}else loadAdmin();loadHol();}
 function loadAdmin(){$('rows').innerHTML='<tr><td colspan="6" class="loading">กำลังโหลด…</td></tr>';
   call('adminData',PIN).then(d=>{A=d;renderAdmin();}).catch(x=>{backToLogin(errMsg(x));});}
 $('refresh').addEventListener('click',loadAdmin);
@@ -390,14 +396,13 @@ $('importCal').addEventListener('click',()=>{const b=$('importCal');
   .catch(x=>toast(errMsg(x))).finally(()=>{b.disabled=false;b.dataset.ok='';b.textContent='นำเข้านัดจากปฏิทินเดิม';});});
 function todayStr(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());}
 function renderAdmin(){
-  const t=todayStr(),L=A.list.filter(b=>b.status!=='blocked'),live=L.filter(b=>b.status!=='cancelled');
+  const t=todayStr(),L=A.list.filter(b=>b.status!=='blocked'&&b.status!=='cancelled').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)),live=L;
   const next=A.dates.find(d=>d>=t&&!A.holidays[d]);
   $('stats').innerHTML=[[next?`วันนัดถัดไป (${thDate(next,{day:'numeric',month:'short'})})`:'วันนัดถัดไป',next?live.filter(b=>b.date===next).length+' / '+A.rounds.length:'–'],
     ['รอยืนยัน',L.filter(b=>b.status==='pending'&&b.date>=t).length],['นัดที่จะมาถึง',live.filter(b=>b.date>=t).length],['ทั้งหมด',L.length]]
     .map(([l,v])=>`<div class="stat"><span class="label">${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
   const w=$('aw').value,s=$('as').value,q=$('aq').value.trim().toLowerCase();
   const rows=L.filter(b=>(w==='all'||b.date>=t)&&(!s||b.status===s)&&(!q||`${b.name} ${b.phone} ${b.code}`.toLowerCase().includes(q)));
-  if(w==='all')rows.reverse();
   $('rows').innerHTML=rows.length?rows.map(b=>`<tr>
     <td class="mono" data-l="วัน / รอบ">${esc(thDate(b.date,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}))}<br>รอบ ${esc(b.round)} · ${esc(b.start)}–${esc(b.end)}</td>
     <td data-l="ผู้นัด"><span><b>${esc(b.name)}</b><br><span class="meta">${esc(b.phone)} ${esc(b.email)}</span>${b.position||b.affiliation||b.age?`<br><span class="meta">${esc([b.position,b.affiliation,b.age?'อายุ '+b.age:''].filter(Boolean).join(' · '))}</span>`:''}</span></td>

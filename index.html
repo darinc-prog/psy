@@ -84,6 +84,9 @@ button.cell[aria-pressed="true"]{background:var(--accent);border-color:var(--acc
 .round[disabled]{background:var(--sunk);border-color:transparent;cursor:not-allowed}
 .round[disabled] .rt{color:var(--muted);text-decoration:line-through} .round[disabled] .rs{color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+select{text-overflow:ellipsis}
+.field select.invalid{border-color:var(--bad);background:var(--bad-soft)}
+.field input.other{margin-top:6px}
 .req{color:var(--bad);font-size:.78rem;font-weight:500;margin-left:2px}
 .field input.invalid{border-color:var(--bad);background:var(--bad-soft)}
 label{font-size:.85rem;font-weight:500}
@@ -182,10 +185,10 @@ tr:last-child td{border-bottom:0}
         <div class="two"><div class="field"><label for="first">ชื่อ <span class="req">*จำเป็น</span></label><input id="first" required aria-required="true" autocomplete="given-name"></div>
           <div class="field"><label for="last">นามสกุล <span class="req">*จำเป็น</span></label><input id="last" required aria-required="true" autocomplete="family-name"></div></div>
         <div class="field"><label for="email">อีเมล <span class="req">*จำเป็น</span></label><input id="email" required aria-required="true" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"><span class="meta" style="font-size:.8rem">ใช้รับอีเมลยืนยันการจองและนัดในปฏิทิน</span></div>
-        <div class="field"><label for="phone">เบอร์โทรศัพท์ <span class="req">*จำเป็น</span></label><input id="phone" required aria-required="true" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"></div>
-        <div class="two"><div class="field"><label for="position">ตำแหน่ง <span class="req">*จำเป็น</span></label><input id="position" required aria-required="true" autocomplete="organization-title"></div>
+        <div class="two"><div class="field"><label for="phone">เบอร์โทรศัพท์ <span class="req">*จำเป็น</span></label><input id="phone" required aria-required="true" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"></div>
           <div class="field"><label for="age">อายุ <span class="req">*จำเป็น</span></label><input id="age" required aria-required="true" type="number" inputmode="numeric" min="1" max="120"></div></div>
-        <div class="field"><label for="aff">สังกัด <span class="req">*จำเป็น</span></label><input id="aff" required aria-required="true" placeholder="เช่น ภาควิชา / หน่วยงาน"></div>
+        <div class="field"><label for="positionSel">ตำแหน่ง <span class="req">*จำเป็น</span></label><select id="positionSel" required aria-required="true"><option value="">— เลือกตำแหน่ง —</option></select><input id="position" class="other" placeholder="ระบุตำแหน่ง" autocomplete="organization-title" hidden></div>
+        <div class="field"><label for="affSel">สังกัด <span class="req">*จำเป็น</span></label><select id="affSel" required aria-required="true"><option value="">— เลือกสังกัด —</option></select><input id="aff" class="other" placeholder="ระบุสังกัด เช่น ภาควิชา / หน่วยงาน / บุคคลภายนอก" hidden></div>
         <div class="field"><label for="note">เรื่องที่อยากปรึกษาเบื้องต้น (ไม่บังคับ)</label><textarea id="note"></textarea></div>
         <label class="consent" for="consent" style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.85rem;margin:4px 0 12px"><input type="checkbox" id="consent" style="width:auto;margin-top:4px"><span>ข้าพเจ้ายินยอมให้หน่วยทรัพยากรมนุษย์ คณะวิศวกรรมศาสตร์ เก็บและใช้ข้อมูลข้างต้นเพื่อการนัดหมายและติดต่อกลับเท่านั้น ข้อมูลจะเปิดเผยเฉพาะผู้ดูแลระบบและนักจิตวิทยา</span></label>
         <button class="btn primary" id="go" type="submit" disabled>ยืนยันการนัด</button>
@@ -265,7 +268,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t
 const thDate=(ds,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Intl.DateTimeFormat('th-TH',{...o,timeZone:'UTC'}).format(new Date(ds+'T00:00:00Z'));
 const STATUS={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',done:'เสร็จสิ้น',cancelled:'ยกเลิก',blocked:'ปิดรอบ'};
 /* API_URL: เว้นว่างเมื่อเปิดผ่าน Apps Script / ใส่ URL ที่ลงท้าย /exec เมื่อนำไฟล์นี้ไปวางบน GitHub Pages */
-const API_URL='https://script.google.com/macros/s/AKfycbyrPBn-nJ8Ll8srKJ_nrsgW3Q5fiIAyJpEpS0Gu-zNWpMK82PJDN0aW-kIOYFQBnVdSbg/exec';
+const API_URL='';
 const call=(fn,...args)=>{
   if(!API_URL&&window.google&&google.script&&google.script.run)
     return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e))))[fn](...args));
@@ -291,7 +294,16 @@ document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-cu
 
 /* booking */
 function load(){ call('getPublicData').then(d=>{D=d;if(d.viewerEmail&&!$('email').value)$('email').value=d.viewerEmail;renderInfo();renderDays();}).catch(e=>{$('days').innerHTML=`<div class="err">${esc(errMsg(e))}</div>`;}); }
+const OTHER='__other__';
+function fillSelect(id,list,cur){const sel=$(id),keep=cur||sel.value;
+  sel.innerHTML=sel.options[0].outerHTML+(list||[]).map(v=>`<option>${esc(v)}</option>`).join('')+`<option value="${OTHER}">อื่นๆ (โปรดระบุ)</option>`;
+  if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;}
+function pickVal(kind){const sel=$(kind==='position'?'positionSel':'affSel'),inp=$(kind);return sel.value===OTHER?inp.value.trim():sel.value;}
+function setPick(kind,val){const sel=$(kind==='position'?'positionSel':'affSel'),inp=$(kind);if(!val)return;
+  if([...sel.options].some(o=>o.value===val)){sel.value=val;inp.hidden=true;}else{sel.value=OTHER;inp.hidden=false;inp.value=val;}}
+['positionSel','affSel'].forEach(id=>$(id).addEventListener('change',e=>{const inp=$(id==='positionSel'?'position':'aff');inp.hidden=e.target.value!==OTHER;if(!inp.hidden)inp.focus();e.target.classList.remove('invalid');}));
 function renderInfo(){
+  if(D.options){const pv=pickVal('position'),av=pickVal('aff');fillSelect('positionSel',D.options.positions);fillSelect('affSel',D.options.affiliations);setPick('position',pv);setPick('aff',av);}
   $('title').textContent=D.title;$('subtitle').textContent=`${D.org} · ทุกวันพฤหัสบดี ${D.rounds[0][0]}–${D.rounds[D.rounds.length-1][1]} น.`;
   const sh=d=>thDate(d,{day:'numeric',month:'short',year:'2-digit'});
   $('chips').innerHTML=`<div class="desc" style="flex:1 1 100%"><b>${esc(D.description)}</b><br><span class="meta">นัดละ 60 นาที · ให้บริการ ${esc(sh(D.start))} – ${esc(sh(D.end))}</span></div>`
@@ -348,12 +360,14 @@ $('f').addEventListener('submit',e=>{
   e.preventDefault();$('err').textContent='';
   const need=[['first','กรอกชื่อ'],['last','กรอกนามสกุล'],['email','กรอกอีเมล'],['phone','กรอกเบอร์โทรศัพท์'],['position','กรอกตำแหน่ง'],['age','กรอกอายุ'],['aff','กรอกสังกัด']];
   document.querySelectorAll('#f input.invalid').forEach(x=>x.classList.remove('invalid'));
-  const miss=need.filter(([id])=>!$(id).value.trim());
-  if(miss.length){miss.forEach(([id])=>$(id).classList.add('invalid'));$('err').textContent=miss[0][1]+(miss.length>1?` (ยังขาดอีก ${miss.length-1} ช่อง)`:'');$(miss[0][0]).focus();return;}
+  document.querySelectorAll('#f select.invalid').forEach(x=>x.classList.remove('invalid'));
+  const fv=id=>id==='position'||id==='aff'?pickVal(id):$(id).value.trim();
+  const miss=need.filter(([id])=>!fv(id));
+  if(miss.length){miss.forEach(([id])=>{const el=(id==='position'||id==='aff')&&$(id).hidden?$(id==='position'?'positionSel':'affSel'):$(id);el.classList.add('invalid');});$('err').textContent=miss[0][1]+(miss.length>1?` (ยังขาดอีก ${miss.length-1} ช่อง)`:'');((miss[0][0]==='position'||miss[0][0]==='aff')&&$(miss[0][0]).hidden?$(miss[0][0]==='position'?'positionSel':'affSel'):$(miss[0][0])).focus();return;}
   if(!$('consent').checked){$('err').textContent='กรุณาติ๊กยินยอมการเก็บข้อมูลก่อนยืนยันการนัด';$('consent').focus();return;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())){$('err').textContent='กรอกอีเมลให้ถูกต้อง เพื่อรับอีเมลยืนยันการจอง';$('email').focus();return;}
   const go=$('go');go.disabled=true;go.textContent='กำลังจอง…';
-  const payload={date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:$('position').value,age:$('age').value,affiliation:$('aff').value,phone:$('phone').value,email:$('email').value,note:$('note').value,consent:$('consent').checked};
+  const payload={date:sel.date,round:sel.round,firstName:$('first').value,lastName:$('last').value,position:pickVal('position'),age:$('age').value,affiliation:pickVal('aff'),phone:$('phone').value,email:$('email').value,note:$('note').value,consent:$('consent').checked};
   const tryBook=(n)=>call('book',payload).catch(x=>{if(n<2&&/พร้อมกันจำนวนมาก|ผู้ใช้งานจำนวนมาก/.test(errMsg(x))){go.textContent='คิวแน่น กำลังลองใหม่…';return new Promise(ok=>setTimeout(ok,1500+Math.random()*2500)).then(()=>tryBook(n+1));}throw x;});
   tryBook(0)
   .then(b=>{

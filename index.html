@@ -133,6 +133,7 @@ tr:last-child td{border-bottom:0}
 .manual{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;padding:0 14px 12px;background:var(--sunk)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
 [hidden]{display:none!important}
+.hn{display:inline-block;font-family:var(--f-mono);font-size:.78rem;font-weight:600;background:var(--lime);color:var(--lime-ink);border-radius:6px;padding:0 6px;margin-right:4px}
 @media (max-width:640px){
   nav{width:100%} nav button{flex:1;padding:8px 4px}
   .panel{padding:16px}
@@ -226,7 +227,7 @@ tr:last-child td{border-bottom:0}
       <div class="toolbar">
         <div class="field"><label for="aw">ช่วงเวลา</label><select id="aw"><option value="up">ที่จะมาถึง</option><option value="all">ทั้งหมด</option></select></div>
         <div class="field"><label for="as">สถานะ</label><select id="as"><option value="">ทุกสถานะ</option><option value="pending">รอยืนยัน</option><option value="confirmed">ยืนยันแล้ว</option><option value="done">เสร็จสิ้น</option></select></div>
-        <div class="field"><label for="aq">ค้นหา</label><input id="aq" placeholder="ชื่อ เบอร์ หรือรหัสคิว"></div>
+        <div class="field"><label for="aq">ค้นหา</label><input id="aq" placeholder="ชื่อ เบอร์ รหัสคิว หรือ HN"></div>
         <button class="btn" id="importCal" type="button" title="ดึงนัดเดิมจาก Google Calendar (หน้านัดหมาย Google เก่า) เข้าระบบ">นำเข้านัดจากปฏิทินเดิม</button>
       </div>
       <div class="tw"><table><thead><tr><th>วัน / รอบ</th><th>ผู้นัด</th><th>รายละเอียด</th><th>ช่องทาง</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -386,9 +387,9 @@ $('lf').addEventListener('submit',e=>{e.preventDefault();$('lerr').textContent='
 function backToLogin(msg){PIN='';try{sessionStorage.removeItem('tok');}catch(_){}$('login').hidden=false;$('adm').hidden=true;if(msg)$('lerr').textContent=msg;}
 $('logout').addEventListener('click',()=>{call('adminLogout',PIN).catch(()=>{});backToLogin('ออกจากระบบแล้ว');});
 function showAdmin(pre){$('login').hidden=true;$('adm').hidden=false;if(pre){A=pre;renderAdmin();}else loadAdmin();loadHol();}
-function loadAdmin(){$('rows').innerHTML='<tr><td colspan="6" class="loading">กำลังโหลด…</td></tr>';
-  call('adminData',PIN).then(d=>{A=d;renderAdmin();}).catch(x=>{backToLogin(errMsg(x));});}
-$('refresh').addEventListener('click',loadAdmin);
+function loadAdmin(force){$('rows').innerHTML='<tr><td colspan="6" class="loading">กำลังโหลด…</td></tr>';
+  call('adminData',PIN,'','',force===true).then(d=>{A=d;renderAdmin();}).catch(x=>{backToLogin(errMsg(x));});}
+$('refresh').addEventListener('click',()=>loadAdmin(true));
 $('importCal').addEventListener('click',()=>{const b=$('importCal');
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='กดอีกครั้งเพื่อนำเข้า (ไม่ส่งอีเมลหาผู้จอง)';return;}
   b.disabled=true;b.textContent='กำลังนำเข้า…';
@@ -402,10 +403,10 @@ function renderAdmin(){
     ['รอยืนยัน',L.filter(b=>b.status==='pending'&&b.date>=t).length],['นัดที่จะมาถึง',live.filter(b=>b.date>=t).length],['ทั้งหมด',L.length]]
     .map(([l,v])=>`<div class="stat"><span class="label">${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
   const w=$('aw').value,s=$('as').value,q=$('aq').value.trim().toLowerCase();
-  const rows=L.filter(b=>(w==='all'||b.date>=t)&&(!s||b.status===s)&&(!q||`${b.name} ${b.phone} ${b.code}`.toLowerCase().includes(q)));
+  const rows=L.filter(b=>(w==='all'||b.date>=t)&&(!s||b.status===s)&&(!q||`${b.name} ${b.phone} ${b.code} ${b.hn||''} hn${b.hn||''}`.toLowerCase().includes(q)));
   $('rows').innerHTML=rows.length?rows.map(b=>`<tr>
     <td class="mono" data-l="วัน / รอบ">${esc(thDate(b.date,{weekday:'short',day:'numeric',month:'short',year:'2-digit'}))}<br>รอบ ${esc(b.round)} · ${esc(b.start)}–${esc(b.end)}</td>
-    <td data-l="ผู้นัด"><span><b>${esc(b.name)}</b><br><span class="meta">${esc(b.phone)} ${esc(b.email)}</span>${b.position||b.affiliation||b.age?`<br><span class="meta">${esc([b.position,b.affiliation,b.age?'อายุ '+b.age:''].filter(Boolean).join(' · '))}</span>`:''}</span></td>
+    <td data-l="ผู้นัด"><span>${b.hn?`<span class="hn">HN ${esc(b.hn)}</span> `:''}<b>${esc(b.name)}</b><br><span class="meta">${esc(b.phone)} ${esc(b.email)}</span>${b.position||b.affiliation||b.age?`<br><span class="meta">${esc([b.position,b.affiliation,b.age?'อายุ '+b.age:''].filter(Boolean).join(' · '))}</span>`:''}</span></td>
     <td data-l="รายละเอียด"><span>${esc(b.service)}${b.code?`<br><span class="meta mono">${esc(b.code)}</span>`:''}${b.note?`<br><span class="meta">${esc(b.note)}</span>`:''}</span></td>
     <td data-l="ช่องทาง">${esc(b.source)}</td>
     <td data-l="สถานะ"><span class="pill ${esc(b.status)}">${STATUS[b.status]||esc(b.status)}</span></td>
